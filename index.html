@@ -3,173 +3,262 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d1220">
 <title>Zadaci i bilješke</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-<script>
-  try { const t = localStorage.getItem("todo.theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
-</script>
 <style>
   :root {
-  color-scheme: dark;
-  --bg: #347FC4; --panel: rgba(6,18,40,.38); --ink: #ffffff; --muted: #dbe8f8;
-  --line: rgba(255,255,255,.38); --grid: rgba(255,255,255,.14);
-  --accent: #ffdc7a; --accent-2: #8cf5dc; --on-accent: #0b2342;
-  --high: #ffb3bc; --mid: #ffc266; --low: #7ee8a2;
-  --sans: "Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --label: "Space Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --gutter: 45px; --cols: 9;
-}
-  :root[data-theme="light"] {
-    color-scheme: light;
-    --bg: #e9ecef; --panel: rgba(20,27,45,.03); --ink: #141b2d; --muted: #5b6680;
-    --line: rgba(20,27,45,.2); --grid: rgba(20,27,45,.07);
-    --accent: #3b5bdb; --accent-2: #0d9488; --on-accent: #fff;
-    --high: #e11d48; --mid: #d97706; --low: #16a34a;
+    --bg: #347FC4;
+    --ink: #333133;
+    --muted: #0a0a0a;
+    --grid: #ffffff21;
+    --accent: #0a0a0a;
+    --sans: "Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --label: "Space Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --gutter: 45px;
+    --cols: 9;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html { scroll-behavior: smooth; }
   body {
-    margin: 0; min-height: 100svh; display: flex; flex-direction: column; background: var(--bg); color: var(--ink);
-    font-family: var(--sans); transition: background-color .35s, color .35s;
+    margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
     padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
   }
   a { color: inherit; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-  button { font-family: inherit; -webkit-tap-highlight-color: transparent; transition: transform .16s ease, color .16s, background-color .16s, border-color .16s; }
+  button { -webkit-tap-highlight-color: transparent; transition: transform .16s ease, color .16s ease, background-color .16s ease, border-color .16s ease; }
   button:hover:not(:disabled) { transform: translateY(-2px); }
   button:active:not(:disabled) { transform: scale(.97); }
+
   .caps { font-family: var(--label); font-size: .82rem; letter-spacing: .2em; text-transform: uppercase; font-weight: 500; }
 
-  header { margin: 0 var(--gutter); min-height: 68px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-  .logo { font-family: var(--label); font-weight: 700; font-size: 1.5rem; text-decoration: none; }
-  .head-right { display: flex; align-items: center; gap: 18px; }
+  /* zaglavlje */
+  header {
+    margin: 0 var(--gutter); height: 68px; border-bottom: 1px solid var(--ink);
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .logo { font-family: var(--label); font-weight: 700; font-size: 1.5rem; letter-spacing: .01em; text-decoration: none; }
   .account { display: flex; align-items: center; gap: 14px; }
-  .account-email { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+  .account-email { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  nav { display: flex; gap: clamp(18px, 4vw, 66px); }
   nav a { text-decoration: none; padding: 6px 0; position: relative; }
-  nav a::after { content: ""; position: absolute; left: 0; bottom: 0; height: 1px; width: 0; background: var(--accent); transition: width .25s; }
-  nav a:hover::after { width: 100%; }
+  nav a::after { content: ""; position: absolute; left: 0; bottom: 0; height: 1px; width: 0; background: var(--ink); transition: width .25s; }
+  nav a:hover::after { width: calc(100% - .32em); }
 
-  .frame { flex: 1; margin: 14px var(--gutter) 0; padding: 28px clamp(24px, 5vw, 88px) 36px; display: flex; flex-direction: column;
-    border-left: 1px solid var(--grid); border-right: 1px solid var(--grid); background-color: var(--panel);
-    background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px); background-size: calc(100% / var(--cols)) 100%;
-    animation: rise .5s ease both; }
+  /* okvir s vertikalnim linijama */
+  .frame {
+    position: relative; margin: 14px var(--gutter) 0; min-height: calc(100svh - 82px);
+    border-left: 1px solid var(--grid); border-right: 1px solid var(--grid);
+    background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px);
+    background-size: calc(100% / var(--cols)) 100%;
+    padding: 24px clamp(24px, 5vw, 88px) 28px;
+    display: flex; flex-direction: column;
+    background-color: rgba(255, 255, 255, .035);
+  }
   .content { max-width: 900px; width: 100%; }
 
-  h1 { font-weight: 600; letter-spacing: -.055em; line-height: .98; margin: 8px 0 0; font-size: clamp(2.6rem, 6vw, 4.6rem); }
-  h1 span { display: block; color: var(--accent); }
+  .eyebrow { line-height: 2.1; }
+  .eyebrow::after { content: ""; display: block; width: 51px; height: 1px; background: var(--ink); margin-top: 18px; }
 
-  .view-controls { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 28px; flex-wrap: wrap; }
-  .views { display: flex; gap: 32px; }
-  .view-tab { background: none; border: 0; padding: 12px 0; cursor: pointer; color: var(--muted); position: relative; }
-  .view-tab::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .3s ease; }
-  .view-tab[aria-pressed="true"] { color: var(--ink); }
-  .view-tab[aria-pressed="true"]::after { transform: scaleX(1); }
 
-  form { margin-top: 28px; display: grid; gap: 16px; }
-  .title-input, .field { background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; color: var(--ink); font-family: var(--sans); padding: 10px 0; outline: none; width: 100%; transition: border-color .2s, box-shadow .2s; }
-  .title-input { font-size: clamp(1.3rem, 2.4vw, 1.8rem); font-weight: 500; letter-spacing: -.02em; }
+  h1 {
+    font-weight: 600; letter-spacing: -.055em; line-height: .98; margin: clamp(36px, 7vh, 86px) 0 0;
+    font-size: clamp(2.9rem, 8.2vw, 6.4rem);
+  }
+  h1 span { display: block; color: var(--muted); }
+
+  /* unos */
+  form { margin-top: clamp(32px, 6vh, 64px); display: grid; gap: 18px; }
+  .title-input, .field {
+    background: transparent; border: 0; border-bottom: 1px solid var(--ink); border-radius: 0;
+    color: var(--ink); font-family: var(--sans); padding: 10px 0; outline: none; width: 100%;
+  }
+  .title-input { font-size: clamp(1.35rem, 2.4vw, 1.8rem); font-weight: 500; letter-spacing: -.02em; }
   .title-input::placeholder, .field::placeholder { color: var(--muted); opacity: 1; }
-  .title-input:focus, .field:focus { border-bottom-color: var(--accent); box-shadow: 0 1px 0 var(--accent); }
-  .fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-  .fields.notes-mode { grid-template-columns: 1fr; }
-  .field { font-size: 1.02rem; }
-  select.field { appearance: none; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%); background-position: calc(100% - 9px) 55%, calc(100% - 4px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
-  select.field option { background: var(--bg); color: var(--ink); }
-  input[type="date"].field { min-height: 44px; }
-  .note-body { min-height: 100px; resize: vertical; }
+  .title-input:focus, .field:focus { border-bottom-color: var(--accent); }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .field { font-size: 1.05rem; }
+  select.field { appearance: none; cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+    background-position: calc(100% - 9px) 55%, calc(100% - 4px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
 
-  .cta { display: inline-flex; align-items: center; gap: clamp(18px, 4vw, 44px); background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink); width: fit-content; }
-  .circle { width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--accent); display: grid; place-content: center; font-size: 1.2rem; transition: background .2s, color .2s, transform .2s; }
-  .cta:hover .circle { background: var(--accent); color: var(--on-accent); transform: translateX(4px); }
+  .cta { display: inline-flex; align-items: center; gap: clamp(18px, 4vw, 52px); background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink); width: fit-content; transition: transform .16s ease; }
+  .circle {
+    width: 62px; height: 62px; border-radius: 50%; border: 1px solid var(--ink);
+    display: grid; place-content: center; font-size: 1.2rem; line-height: 1;
+    transition: background .2s, color .2s, transform .2s;
+  }
+  .cta:hover .circle { background: var(--ink); color: var(--bg); transform: translateX(4px); }
+  .cta:active .circle { transform: scale(.96); }
   .cta .caps { line-height: 2.1; text-align: left; }
 
-  .bar { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between; margin-top: 32px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  /* filteri */
+  .bar { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between; margin-top: clamp(32px, 6vh, 64px); padding-bottom: 12px; border-bottom: 1px solid var(--ink); }
   .filters { display: flex; gap: clamp(14px, 3vw, 30px); }
+  .filters[hidden] { display: none; }
   .tab { background: none; border: 0; padding: 8px 0; cursor: pointer; color: var(--muted); position: relative; }
-  .tab::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 1px; width: 0; background: var(--accent); transition: width .25s; }
+  .tab::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 1px; width: 0; background: var(--ink); transition: width .25s; }
   .tab:hover, .tab[aria-pressed="true"] { color: var(--ink); }
-  .tab[aria-pressed="true"]::after { width: 100%; }
-  .count { color: var(--muted); } .count:empty { display: none; }
-  .search { flex: 1 1 160px; min-width: 120px; max-width: 280px; font-size: .95rem; padding: 6px 0; }
-  .progress { height: 4px; border-radius: 4px; margin-top: 14px; background: var(--grid); overflow: hidden; }
-  .fill { height: 100%; width: 0; border-radius: 4px; background: var(--accent); transition: width .6s cubic-bezier(.2,.8,.2,1); }
-  .progress.full .fill { animation: glow 1.2s ease 2; }
+  .tab[aria-pressed="true"]::after { width: calc(100% - .32em); }
+  .count { color: var(--muted); }
+  .count:empty { display: none; }
+  .view-controls { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 28px; }
+  .views { display: flex; gap: 32px; margin-top: 28px; border-bottom: 1px solid var(--ink); }
+  .view-controls .views { margin-top: 0; }
+  .view-tab { background: none; border: 0; padding: 12px 0; cursor: pointer; color: var(--muted); position: relative; }
+  .view-tab[aria-pressed="true"] { color: var(--ink); }
+  .view-tab[aria-pressed="true"]::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 1px; width: 100%; background: var(--ink); }
+  .fields.notes-mode { grid-template-columns: 1fr; }
+  .note-body { min-height: 100px; resize: vertical; }
 
+  /* lista */
   ul { list-style: none; margin: 0; padding: 0; }
-  li { display: flex; align-items: center; gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--grid); animation: rise .4s ease both; animation-delay: calc(var(--i, 0) * 40ms); transition: opacity .2s, transform .2s; }
-  li.removing { opacity: 0; transform: translateX(16px); }
-  .check { appearance: none; flex: none; width: 30px; height: 30px; margin: 0; border: 1px solid var(--line); border-radius: 50%; cursor: pointer; display: grid; place-content: center; background: transparent; transition: background .18s, border-color .18s; }
-  .check:hover { border-color: var(--accent); }
-  .check:checked { background: var(--accent); border-color: var(--accent); animation: pop .35s ease; }
-  .check:checked::after { content: ""; width: 6px; height: 11px; margin-top: -2px; border: solid var(--on-accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  li { display: flex; align-items: center; gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--grid); transition: opacity .2s, transform .2s; }
+  li.removing { opacity: 0; transform: translateX(14px); }
+  .check {
+    appearance: none; flex: none; width: 30px; height: 30px; margin: 0; border: 1px solid var(--ink); border-radius: 50%;
+    cursor: pointer; display: grid; place-content: center; background: transparent; transition: background .18s, transform .16s ease;
+  }
+  .check:hover { background: rgba(26, 16, 35, .1); }
+  .check:checked { background: var(--ink); }
+  .check:checked::after { content: ""; width: 6px; height: 11px; margin-top: -2px; border: solid var(--bg); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
   .body { flex: 1; min-width: 0; }
-  .text { font-size: 1.25rem; font-weight: 500; letter-spacing: -.02em; overflow-wrap: anywhere; position: relative; width: fit-content; max-width: 100%; transition: color .2s; }
+  .text { font-size: 1.3rem; font-weight: 500; letter-spacing: -.02em; overflow-wrap: anywhere; position: relative; width: fit-content; max-width: 100%; transition: color .2s; }
   .text::after { content: ""; position: absolute; left: 0; top: 55%; height: 1.5px; width: 0; background: currentColor; transition: width .28s ease; }
-  li.done .text { color: var(--muted); } li.done .text::after { width: 100%; }
-  .meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; color: var(--muted); font-size: .72rem; }
+  li.done .text { color: var(--muted); }
+  li.done .text::after { width: 100%; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; color: var(--muted); font-size: .74rem; }
   .prio { display: inline-flex; align-items: center; gap: 8px; }
-  .prio::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--mid); }
-  .prio.visok::before { background: var(--high); } .prio.nizak::before { background: var(--low); }
-  .due.soon { color: var(--mid); } .due.late { color: var(--high); }
+  .prio::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+  .prio.visok { color: var(--ink); } .prio.visok::before { background: var(--accent); }
+  .prio.nizak::before { background: transparent; border: 1px solid var(--muted); }
   .note-content { margin-top: 10px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); }
   .actions { display: flex; flex: none; align-items: center; gap: 4px; }
-  .move, .edit, .del, .tool-button { flex: none; min-height: 40px; border-radius: 22px; border: 1px solid transparent; background: none; color: var(--muted); cursor: pointer; }
-  .move, .edit { padding: 8px 12px; font-size: .92rem; }
-  .del { width: 38px; height: 38px; padding: 0; border-radius: 50%; font-size: 1.2rem; line-height: 1; }
-  .move:hover, .edit:hover, .tool-button:hover { border-color: var(--accent); color: var(--ink); }
-  .del:hover { border-color: var(--high); color: var(--high); }
-  .edit-form { display: grid; flex: 1; min-width: 0; gap: 14px; margin: 0; }
-  .edit-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-  .tool-button { padding: 8px 14px; font-size: .78rem; }
-  .tool-status { min-height: 1.4em; margin: 10px 0 0; color: var(--muted); font-size: .95rem; } .tool-status:empty { display: none; }
-  .empty { display: block; padding: 26px 0; color: var(--muted); border-bottom: 1px solid var(--grid); }
-  .clear { background: none; border: 0; padding: 4px 0; margin-top: 22px; cursor: pointer; color: var(--muted); }
-  .clear:hover { color: var(--ink); }
-  .kbd { color: var(--muted); font-size: .78rem; margin-top: 26px; }
-  kbd { font-family: var(--label); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; }
-
+  .move, .edit, .del, .tool-button { flex: none; min-height: 42px; border-radius: 22px; border: 1px solid transparent; background: none; color: var(--muted); cursor: pointer; transition: all .18s; }
+  .move { padding: 8px 12px; font-family: var(--sans); font-size: .92rem; }
+  .move:hover, .edit:hover, .del:hover, .tool-button:hover { border-color: var(--ink); color: var(--ink); }
+  .edit { padding: 8px 12px; font-family: var(--sans); font-size: .92rem; }
+  .del { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1px solid transparent; background: none; color: var(--muted); font-size: 1.2rem; line-height: 1; cursor: pointer; transition: all .18s; }
+  .edit-form { display: grid; flex: 1; min-width: 0; gap: 14px; }
+  .edit-form .field { font-size: 1rem; }
+  .edit-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .tool-button { padding: 9px 14px; font: inherit; }
+  .tool-status { min-height: 1.5em; margin: 0 0 10px; color: var(--muted); font-size: .95rem; }
+  .tool-status:empty { display: none; }
   .auth-card { width: min(520px, 100%); margin: auto; }
-  .auth-card h1 { margin-top: 0; }
+  .auth-card h1 { margin-top: 0; font-size: clamp(2.5rem, 6vw, 4.5rem); }
   .auth-card p { color: var(--muted); font-size: 1.1rem; line-height: 1.6; }
   .auth-privacy { display: inline-block; margin-top: 12px; }
-  .auth-button { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 12px 22px; border: 1px solid var(--accent); border-radius: 28px; background: var(--accent); color: var(--on-accent); font: 600 1rem var(--sans); cursor: pointer; }
+  .auth-button { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 12px 20px; border: 1px solid var(--ink); border-radius: 28px; background: var(--ink); color: var(--bg); font: 600 1rem var(--sans); cursor: pointer; }
   .auth-button:hover:not(:disabled) { background: transparent; color: var(--ink); }
   .auth-button:disabled { opacity: .65; cursor: wait; }
   .account .tool-button { min-height: 36px; }
-  .migration { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 20px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
+  .migration { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 20px 0; padding: 14px; border: 1px solid var(--grid); }
   .migration p { margin: 0; color: var(--muted); }
+  dialog { width: min(540px, calc(100% - 32px)); max-height: min(80vh, 680px); overflow: auto; padding: 28px; border: 1px solid var(--ink); background: var(--bg); color: var(--ink); font: inherit; }
+  dialog[open] { animation: dialog-in .22s ease-out both; }
+  dialog[open].closing { animation: dialog-out .18s ease-in both; }
+  dialog::backdrop { background: rgba(0, 0, 0, .55); }
+  dialog[open]::backdrop { animation: backdrop-in .22s ease-out both; }
+  dialog[open].closing::backdrop { animation: backdrop-out .18s ease-in both; }
+  @keyframes dialog-in { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes dialog-out { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(10px) scale(.98); } }
+  @keyframes backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+  dialog h2 { margin-top: 0; }
+  dialog li { display: list-item; padding: 6px 0; border: 0; }
+  .dialog-close { display: block; margin: 20px 0 0 auto; }
+  .empty { display: block; padding: 26px 0; color: var(--muted); border-bottom: 1px solid var(--grid); }
 
-  /* podnožje s potpisom */
-  .site-footer { margin: 0 var(--gutter); padding: 28px 0 32px; text-align: center; color: var(--muted); font-size: .95rem; border-top: 1px solid var(--grid); }
-  .site-footer strong { color: var(--ink); font-weight: 600; }
-  .site-footer a { text-decoration: none; transition: color .2s; }
-  .site-footer a:hover { color: var(--accent); }
-  .site-footer .dot { margin: 0 .6em; opacity: .6; }
+  .clear { background: none; border: 0; padding: 4px 0; margin-top: 22px; cursor: pointer; color: var(--muted); }
+  .clear:hover { color: var(--ink); }
 
-  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-  @keyframes pop { 0% { transform: scale(.7); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
-  @keyframes glow { 50% { box-shadow: 0 0 14px 2px var(--accent-2); } }
+  /* kredit */
+  footer { margin-top: auto; padding-top: clamp(36px, 6vh, 64px); }
+  .credit { display: flex; flex-wrap: wrap; gap: 8px 36px; align-items: baseline; color: var(--muted); scroll-margin-top: 80px; }
+  .credit strong { color: var(--ink); font-weight: 500; }
+  .credit a { text-decoration: none; border-bottom: 1px solid var(--grid); padding-bottom: 2px; transition: border-color .2s, color .2s; }
+  .credit a:hover { color: var(--ink); border-color: var(--ink); }
 
+  @media (min-width: 721px) {
+    .frame { height: calc(100svh - 82px); min-height: 0; }
+    .content { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+    h1 { margin-top: clamp(12px, 2.4vh, 24px); font-size: clamp(2.8rem, 4vw, 4rem); }
+    form { margin-top: clamp(18px, 3.2vh, 30px); gap: 14px; }
+    .circle { width: 52px; height: 52px; }
+    .bar { margin-top: clamp(18px, 3.2vh, 30px); }
+    #zadaci { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+    #list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+    footer { padding-top: 18px; }
+    .tool-button { min-height: 38px; padding: 7px 10px; }
+    .tool-status { margin-bottom: 4px; }
+  }
+  @media (min-width: 721px) and (max-height: 900px) {
+    .frame { padding-top: 14px; padding-bottom: 18px; }
+    h1 { margin-top: 8px; font-size: clamp(2.5rem, 3.4vw, 3.3rem); }
+    .views { margin-top: 12px; }
+    .view-controls { margin-top: 12px; }
+    .view-controls .views { margin-top: 0; }
+    .view-tab { padding: 8px 0; }
+    form { margin-top: 10px; gap: 8px; }
+    .title-input, .field { padding-top: 7px; padding-bottom: 7px; }
+    .note-body { min-height: 56px; }
+    .circle { width: 44px; height: 44px; }
+    .bar { margin-top: 10px; padding-bottom: 6px; }
+    li { padding: 8px 0; }
+    footer { padding-top: 8px; }
+    .tool-button { min-height: 34px; }
+  }
+  @media (min-width: 721px) and (max-height: 640px) {
+    .frame { padding-top: 8px; padding-bottom: 10px; }
+    h1 { margin-top: 4px; font-size: clamp(2.2rem, 3vw, 2.5rem); }
+    h1 span { font-size: .85em; }
+    .views { margin-top: 6px; }
+    .view-controls { margin-top: 6px; }
+    .view-controls .views { margin-top: 0; }
+    form { margin-top: 4px; gap: 6px; }
+    .title-input, .field { padding-top: 5px; padding-bottom: 5px; }
+    .note-body { min-height: 44px; }
+    .circle { width: 36px; height: 36px; }
+    .bar { margin-top: 6px; }
+    footer { padding-top: 4px; }
+    .tool-button { min-height: 30px; padding: 5px 8px; }
+  }
   @media (max-width: 720px) {
     :root { --gutter: 16px; --cols: 4; }
     .caps { letter-spacing: .16em; font-size: .76rem; }
-    header { padding: 12px 0; flex-wrap: wrap; justify-content: center; }
-    .frame { padding: 24px 18px 28px; }
+    header { height: auto; flex-direction: column; padding: 14px 0 6px; gap: 4px; }
+    nav { gap: 22px; }
+    nav a { padding: 10px 0; }
     .content { margin: 0 auto; text-align: center; }
+    .eyebrow::after { margin: 18px auto 0; }
     .title-input, .field, select.field { text-align: center; text-align-last: center; }
-    .fields { grid-template-columns: 1fr; gap: 14px; }
+    .cta { margin: 0 auto; }
+    .bar { justify-content: center; }
+    .count { flex-basis: 100%; }
+    .text { margin: 0 auto; }
+    .meta { justify-content: center; }
+    .credit { text-align: center; }
+    .frame { padding: 28px 20px 32px; min-height: calc(100svh - 110px); }
+    h1 { margin-top: 40px; font-size: clamp(2.7rem, 13vw, 3.8rem); }
+    form { margin-top: 36px; }
+    .fields { grid-template-columns: 1fr; gap: 18px; }
     .field, select.field { font-size: 17px; padding: 14px 0; }
-    .view-controls { justify-content: center; } .views { justify-content: center; }
-    .cta { margin: 0 auto; flex-direction: column; gap: 14px; } .cta .caps { text-align: center; }
-    .bar { justify-content: center; } .search { max-width: none; text-align: center; }
+    .cta { flex-direction: column; gap: 14px; }
+    .cta .caps { text-align: center; }
+    .filters { gap: 22px; }
+    .tab { padding: 10px 0; }
+    .views { justify-content: center; margin-top: 24px; }
+    .view-controls { flex-direction: column; gap: 8px; margin-top: 24px; }
+    .view-controls .views { justify-content: center; margin-top: 0; }
     li { gap: 12px; padding: 16px 0; }
+    .check { width: 30px; height: 30px; }
+    .del { width: 44px; height: 44px; }
     .actions { flex-direction: column; }
-    .text { margin: 0 auto; } .meta { justify-content: center; }
-    .kbd { display: none; }
+    .move { min-height: 46px; padding: 9px; }
+    .edit { min-height: 46px; padding: 9px; }
+    dialog { padding: 22px; text-align: left; }
+    .clear { padding: 12px 0; }
+    .credit { flex-direction: column; align-items: center; gap: 10px; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; scroll-behavior: auto !important; }
@@ -179,16 +268,13 @@
 <body>
 <header>
   <a class="logo" href="#">NoaHusic-dev</a>
-  <div class="head-right">
-    <button class="tool-button caps" id="theme" type="button" aria-label="Promijeni temu">Tema</button>
-    <div class="account" id="account" hidden>
-      <span class="account-email caps" id="user-email"></span>
-      <button class="tool-button caps" id="sign-out" type="button">Odjava</button>
-    </div>
-    <nav class="caps" id="github-nav" aria-label="Glavna navigacija">
-      <a href="https://github.com/NoaHusic-dev" target="_blank" rel="noopener">GitHub</a>
-    </nav>
+  <div class="account" id="account" hidden>
+    <span class="account-email" id="user-email"></span>
+    <button class="tool-button caps" id="sign-out" type="button">Odjava</button>
   </div>
+  <nav class="caps" id="github-nav" aria-label="Glavna navigacija">
+    <a href="https://github.com/NoaHusic-dev" target="_blank" rel="noopener">GitHub</a>
+  </nav>
 </header>
 
 <main class="frame" id="auth-screen">
@@ -202,6 +288,7 @@
 </main>
 
 <main class="frame" id="app-shell" hidden>
+
   <div class="content">
     <section class="migration" id="migration" hidden>
       <p id="migration-message"></p>
@@ -217,17 +304,16 @@
       <button class="tool-button caps" id="export-pdf" type="button">Izvezi sve u PDF</button>
     </div>
 
-    <form id="form" autocomplete="off">
+    <form id="form" autocomplete="off" aria-labelledby="zadaci">
       <input class="title-input" id="title" type="text" placeholder="Što treba napraviti?" maxlength="140" required aria-label="Naslov zadatka">
       <textarea class="field note-body" id="note-body" placeholder="Sadržaj bilješke (neobavezno)" maxlength="2000" aria-label="Sadržaj bilješke" hidden></textarea>
-      <div class="fields" id="fields">
+      <div class="fields">
         <input class="field" id="category" type="text" placeholder="Kategorija (neobavezno)" maxlength="24" aria-label="Kategorija">
-        <select class="field" id="priority" aria-label="Prioritet">
+        <select class="field" id="priority" aria-label="Prioritet" data-priority>
           <option value="nizak">Nizak prioritet</option>
           <option value="srednji" selected>Srednji prioritet</option>
           <option value="visok">Visok prioritet</option>
         </select>
-        <input class="field" id="due" type="date" aria-label="Rok (neobavezno)" title="Rok (neobavezno)">
       </div>
       <button class="cta" type="submit">
         <span class="circle" aria-hidden="true">→</span>
@@ -235,151 +321,130 @@
       </button>
     </form>
     <p class="tool-status" id="form-status" role="status" aria-live="polite"></p>
-
     <section id="zadaci" aria-label="Popis zadataka">
-      <div class="progress" id="progress" aria-hidden="true"><div class="fill" id="fill"></div></div>
       <div class="bar">
         <div class="filters caps" role="group" aria-label="Filter zadataka">
           <button class="tab" data-filter="all" aria-pressed="true">Svi</button>
           <button class="tab" data-filter="active" aria-pressed="false">Aktivni</button>
           <button class="tab" data-filter="done" aria-pressed="false">Završeni</button>
         </div>
-        <input class="field search" id="search" type="search" placeholder="Traži…" aria-label="Pretraži" maxlength="60">
         <span class="count caps" id="count" aria-live="polite"></span>
       </div>
       <ul id="list"></ul>
       <button class="clear caps" id="clear" type="button" hidden>Obriši završene</button>
     </section>
-    <p class="kbd"><kbd>N</kbd> novi unos · <kbd>/</kbd> pretraga · <kbd>Esc</kbd> odustani od uređivanja</p>
-    <p class="tool-status" id="tool-status" role="status" aria-live="polite"></p>
   </div>
-</main>
 
-<footer class="site-footer">
-  <span>Projekt napravio <strong>Noa Husić</strong></span><span class="dot">·</span><a href="https://github.com/NoaHusic-dev" target="_blank" rel="noopener"><strong>GitHub</strong></a><span class="dot">·</span><a href="privatnost.html">Privatnost</a>
-</footer>
+  <footer id="autor">
+    <p class="tool-status" id="tool-status" role="status" aria-live="polite"></p>
+    <div class="credit caps">
+      <a href="https://github.com/NoaHusic-dev" target="_blank" rel="noopener">github.com/NoaHusic-dev</a>
+      <a href="privatnost.html">Pravila privatnosti</a>
+      <span>&copy; 2026</span>
+    </div>
+  </footer>
+</main>
 
 <script type="module">
 const $ = (id) => document.getElementById(id);
 const authStatus = $("auth-status");
-const setStatus = (message) => { $("tool-status").textContent = message; $("form-status").textContent = message; };
-
-/* tema */
-$("theme").addEventListener("click", () => {
-  const root = document.documentElement;
-  const isLight = root.dataset.theme === "light";
-  const next = isLight ? "dark" : "light";
-  root.dataset.theme = next;
-  document.querySelector('meta[name="theme-color"]').content = next === "light" ? "#e9ecef" : "#0d1220";
-  try { localStorage.setItem("todo.theme", next); } catch (e) {}
-});
-
+const setStatus = (message) => {
+  $("tool-status").textContent = message;
+  const f = $("form-status");
+  if (f) f.textContent = message;
+};
 try {
-  const [appSdk, authSdk, fs] = await Promise.all([
+  const [appSdk, authSdk, firestoreSdk] = await Promise.all([
     import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js"),
     import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js"),
     import("https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js")
   ]);
-  const app = appSdk.initializeApp({
+  const firebaseConfig = {
     apiKey: "AIzaSyBB9Yhm_SAge2QsQ7V8TBY2_cwY7zuVMwc",
     authDomain: "todo-2fff8.firebaseapp.com",
     projectId: "todo-2fff8",
     appId: "1:479116317561:web:d6b8c1d628db0d9ea395a8"
-  });
+  };
+  const app = appSdk.initializeApp(firebaseConfig);
   const auth = authSdk.getAuth(app);
-  let db;
-  try {
-    // offline predmemorija: aplikacija radi i bez veze, a više kartica dijeli podatke
-    db = fs.initializeFirestore(app, {
-      localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }),
-      experimentalAutoDetectLongPolling: true
-    });
-  } catch (e) {
-    db = fs.initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
-  }
+  const db = firestoreSdk.initializeFirestore(app, {
+    experimentalAutoDetectLongPolling: true
+  });
   const googleProvider = new authSdk.GoogleAuthProvider();
   const PRIO = { visok: "Visok prioritet", srednji: "Srednji prioritet", nizak: "Nizak prioritet" };
-  const RANK = { visok: 0, srednji: 1, nizak: 2 };
   const list = $("list");
-  let todos = [], filter = "all", view = "tasks", query = "";
-  let currentUser = null, itemsRef = null, unsubscribeItems = null, legacyItems = [];
-  let itemsLoading = false, itemsLoadError = "", pendingRender = false;
-
-  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  function dueLabel(t) {
-    if (!t.due) return null;
-    const today = iso(new Date()), tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    const [y, m, d] = t.due.split("-");
-    const date = `${d}.${m}.${y}.`;
-    if (t.done) return { cls: "", txt: `Rok · ${date}` };
-    if (t.due < today) return { cls: "late", txt: `Rok prošao · ${date}` };
-    if (t.due === today) return { cls: "soon", txt: "Rok danas" };
-    if (t.due === iso(tomorrow)) return { cls: "soon", txt: "Rok sutra" };
-    return { cls: "", txt: `Rok · ${date}` };
-  }
-
-  function currentItems() { return todos.filter(t => view === "notes" ? t.type === "note" : t.type !== "note"); }
+  let todos = [];
+  let filter = "all";
+  let view = "tasks";
+  let currentUser = null;
+  let itemsRef = null;
+  let unsubscribeItems = null;
+  let legacyItems = [];
+  let itemsLoading = false;
+  let itemsLoadError = "";
 
   function counts() {
-    const items = currentItems();
+    const items = todos.filter(t => view === "notes" ? t.type === "note" : t.type !== "note");
     const left = items.filter(t => !t.done).length;
-    $("count").textContent = items.length ? (view === "notes" ? `Bilješki ${items.length}` : `Preostalo ${left}/${items.length}`) : "";
+    $("count").textContent = items.length
+      ? view === "notes" ? `Bilješki ${items.length}` : `Preostalo ${left}/${items.length}`
+      : "";
     $("clear").hidden = view === "notes" || !items.some(t => t.done);
-    const pct = view === "notes" || !items.length ? 0 : Math.round((items.length - left) / items.length * 100);
-    $("progress").hidden = view === "notes";
-    $("fill").style.width = pct + "%";
-    $("progress").classList.toggle("full", pct === 100);
   }
 
   function render() {
-    pendingRender = false;
-    const items = currentItems();
-    const q = query.trim().toLowerCase();
-    let visible = view === "notes" ? items : items.filter(t => filter === "all" ? true : filter === "done" ? t.done : !t.done);
-    if (q) visible = visible.filter(t => [t.title, t.category, t.body].some(v => (v || "").toLowerCase().includes(q)));
-    if (view === "tasks") {
-      visible = visible.slice().sort((a, b) => (a.done - b.done) || (RANK[a.priority] - RANK[b.priority]) || (a.due || "9999").localeCompare(b.due || "9999"));
-    }
-    const frag = document.createDocumentFragment();
+    const items = todos.filter(t => view === "notes" ? t.type === "note" : t.type !== "note");
+    const visible = view === "notes" ? items : items.filter(t => filter === "all" ? true : filter === "done" ? t.done : !t.done);
+    list.replaceChildren();
     if (!visible.length) {
       const li = document.createElement("li");
       li.className = "empty";
-      li.textContent = itemsLoading ? "Učitavam tvoje podatke…"
-        : itemsLoadError ? itemsLoadError
-        : q ? "Nema rezultata pretrage."
-        : view === "notes" ? "Još nema bilješki. Dodaj novu ili prebaci zadatak u bilješke."
-        : items.length ? "Nema zadataka u ovom prikazu." : "Još nema zadataka. Upiši prvi iznad.";
-      frag.append(li);
+      li.textContent = itemsLoading
+        ? "Učitavam tvoje podatke…"
+        : itemsLoadError
+          ? itemsLoadError
+          : view === "notes"
+            ? "Još nema bilješki. Dodaj novu ili prebaci zadatak u bilješke."
+            : items.length ? "Nema zadataka u ovom prikazu." : "Još nema zadataka. Upiši prvi iznad.";
+      list.append(li);
     }
-    visible.forEach((t, index) => {
+    for (const t of visible) {
       const li = document.createElement("li");
       li.className = view === "tasks" && t.done ? "done" : "";
       li.dataset.id = t.id;
-      li.style.setProperty("--i", Math.min(index, 10));
+
       if (view === "tasks") {
         const cb = document.createElement("input");
-        cb.type = "checkbox"; cb.className = "check"; cb.checked = !!t.done;
+        cb.type = "checkbox"; cb.className = "check"; cb.checked = Boolean(t.done);
         cb.setAttribute("aria-label", "Završeno: " + t.title);
         li.append(cb);
       }
+
       const body = document.createElement("div"); body.className = "body";
       const text = document.createElement("div"); text.className = "text"; text.textContent = t.title;
-      body.append(text);
-      if (view === "notes" && t.body) {
-        const nc = document.createElement("div"); nc.className = "note-content"; nc.textContent = t.body; body.append(nc);
-      }
       const meta = document.createElement("div"); meta.className = "meta caps";
       if (view === "tasks") {
-        const p = document.createElement("span"); p.className = "prio " + t.priority; p.textContent = PRIO[t.priority] || PRIO.srednji; meta.append(p);
-        const due = dueLabel(t);
-        if (due) { const d = document.createElement("span"); d.className = "due " + due.cls; d.textContent = due.txt; meta.append(d); }
+        const priority = PRIO[t.priority] ? t.priority : "srednji";
+        const p = document.createElement("span"); p.className = "prio " + priority; p.textContent = PRIO[priority];
+        meta.append(p);
       }
       if (t.category) { const c = document.createElement("span"); c.textContent = t.category; meta.append(c); }
+      body.append(text);
+      if (view === "notes" && t.body) {
+        const noteContent = document.createElement("div");
+        noteContent.className = "note-content";
+        noteContent.textContent = t.body;
+        body.append(noteContent);
+      }
       if (meta.childElementCount) body.append(meta);
-      li.append(body);
 
-      const actions = document.createElement("div"); actions.className = "actions";
+      const del = document.createElement("button");
+      del.className = "del"; del.type = "button"; del.textContent = "×";
+      del.setAttribute("aria-label", (view === "notes" ? "Obriši bilješku: " : "Obriši zadatak: ") + t.title);
+
+      li.append(body);
+      const actions = document.createElement("div");
+      actions.className = "actions";
       const edit = document.createElement("button");
       edit.className = "edit"; edit.type = "button"; edit.textContent = "Uredi";
       edit.setAttribute("aria-label", (view === "notes" ? "Uredi bilješku: " : "Uredi zadatak: ") + t.title);
@@ -390,25 +455,24 @@ try {
         move.setAttribute("aria-label", "Prebaci u bilješke: " + t.title);
         actions.append(move);
       }
-      const del = document.createElement("button");
-      del.className = "del"; del.type = "button"; del.textContent = "×";
-      del.setAttribute("aria-label", (view === "notes" ? "Obriši bilješku: " : "Obriši zadatak: ") + t.title);
       actions.append(del);
       li.append(actions);
-      frag.append(li);
-    });
-    list.replaceChildren(frag);
+      list.append(li);
+    }
     counts();
   }
 
   function showError(action, error) {
     console.error(action, error);
     const message = `${action}: ${error.message || error}`;
-    if ($("app-shell").hidden) authStatus.textContent = message; else setStatus(message);
+    if ($("app-shell").hidden) authStatus.textContent = message;
+    else setStatus(message);
   }
-  const itemDocument = (id) => fs.doc(db, "users", currentUser.uid, "items", id);
 
-  /* migracija starih lokalnih podataka */
+  function itemDocument(id) {
+    return firestoreSdk.doc(db, "users", currentUser.uid, "items", id);
+  }
+
   function inspectLegacyItems() {
     const panel = $("migration");
     try {
@@ -417,7 +481,9 @@ try {
       if (!Array.isArray(legacyItems)) throw new Error("Stari podaci nisu u očekivanom formatu.");
       legacyItems = legacyItems.filter(item => item && typeof item.title === "string" && item.title.trim());
       panel.hidden = legacyItems.length === 0;
-      $("migration-message").textContent = legacyItems.length ? `Pronađeno je ${legacyItems.length} lokalnih stavki. Možeš ih prenijeti u svoj račun.` : "";
+      $("migration-message").textContent = legacyItems.length
+        ? `Pronađeno je ${legacyItems.length} lokalnih stavki. Možeš ih prenijeti u svoj račun.`
+        : "";
     } catch (error) {
       panel.hidden = true;
       showError("Stare podatke nije moguće pročitati", error);
@@ -430,22 +496,28 @@ try {
     $("migration-button").disabled = true;
     try {
       for (let offset = 0; offset < legacyItems.length; offset += 400) {
-        const batch = fs.writeBatch(db);
+        const batch = firestoreSdk.writeBatch(db);
         const chunk = legacyItems.slice(offset, offset + 400);
         const writes = await Promise.all(chunk.map(async (item, index) => {
-          const reference = fs.doc(itemsRef, `legacy_${encodeURIComponent(String(item.id || "item"))}_${offset + index}`);
-          if ((await fs.getDoc(reference)).exists()) return null;
+          const legacyId = encodeURIComponent(String(item.id || "item"));
+          const reference = firestoreSdk.doc(itemsRef, `legacy_${legacyId}_${offset + index}`);
+          if ((await firestoreSdk.getDoc(reference)).exists()) return null;
           const type = item.type === "note" ? "note" : "task";
           const data = {
-            type, title: item.title.trim().slice(0, 140),
+            type,
+            title: item.title.trim().slice(0, 140),
             category: typeof item.category === "string" ? item.category.slice(0, 24) : "",
-            createdAt: fs.serverTimestamp(), updatedAt: fs.serverTimestamp()
+            createdAt: firestoreSdk.serverTimestamp(),
+            updatedAt: firestoreSdk.serverTimestamp()
           };
           if (type === "note") data.body = typeof item.body === "string" ? item.body.slice(0, 2000) : "";
-          else { data.done = Boolean(item.done); data.priority = PRIO[item.priority] ? item.priority : "srednji"; }
+          else {
+            data.done = Boolean(item.done);
+            data.priority = PRIO[item.priority] ? item.priority : "srednji";
+          }
           return { reference, data };
         }));
-        writes.filter(Boolean).forEach(w => batch.set(w.reference, w.data));
+        writes.filter(Boolean).forEach(write => batch.set(write.reference, write.data));
         if (writes.some(Boolean)) await batch.commit();
       }
       localStorage.removeItem("todo.zadaci.v1");
@@ -459,76 +531,151 @@ try {
     }
   });
 
-  /* prijava */
   $("sign-in").addEventListener("click", async () => {
     const button = $("sign-in");
     button.disabled = true;
     authStatus.textContent = "Otvaram Google prijavu…";
     try {
-      if (matchMedia("(max-width: 720px)").matches) await authSdk.signInWithRedirect(auth, googleProvider);
-      else await authSdk.signInWithPopup(auth, googleProvider);
+      if (matchMedia("(max-width: 720px)").matches) {
+        await authSdk.signInWithRedirect(auth, googleProvider);
+      } else {
+        await authSdk.signInWithPopup(auth, googleProvider);
+      }
     } catch (error) {
       if (error.code === "auth/popup-blocked" || error.code === "auth/operation-not-supported-in-this-environment") {
-        try { await authSdk.signInWithRedirect(auth, googleProvider); return; }
-        catch (redirectError) { showError("Google prijava nije uspjela", redirectError); }
-      } else if (error.code !== "auth/popup-closed-by-user" && error.code !== "auth/cancelled-popup-request") {
+        try {
+          await authSdk.signInWithRedirect(auth, googleProvider);
+          return;
+        } catch (redirectError) {
+          showError("Google prijava nije uspjela", redirectError);
+        }
+      } else if (error.code === "auth/popup-closed-by-user" || error.code === "auth/cancelled-popup-request") {
+        authStatus.textContent = "Prijava je otkazana.";
+      } else {
         showError("Google prijava nije uspjela", error);
-      } else authStatus.textContent = "Prijava je otkazana.";
+      }
       button.disabled = false;
     }
   });
+
   $("sign-out").addEventListener("click", async () => {
-    try { await authSdk.signOut(auth); setStatus(""); } catch (error) { showError("Odjava nije uspjela", error); }
+    try {
+      await authSdk.signOut(auth);
+      setStatus("");
+    } catch (error) {
+      showError("Odjava nije uspjela", error);
+    }
   });
 
-  /* izvoz u PDF */
   $("export-pdf").addEventListener("click", () => {
-    const w = window.open("", "_blank");
-    if (!w) { setStatus("Izvoz nije uspio: dopusti skočne prozore za ovu stranicu i pokušaj ponovno."); return; }
-    const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-    const tasks = todos.filter(i => i.type !== "note"), notes = todos.filter(i => i.type === "note");
-    const taskList = tasks.length ? `<ol>${tasks.map(i => {
-      const due = i.due ? ` · Rok: ${esc(i.due.split("-").reverse().join("."))}.` : "";
-      return `<li><strong>${esc(i.title)}</strong><span>${i.done ? "Završeno" : "Nije završeno"} · ${esc(PRIO[i.priority] || PRIO.srednji)}${due}${i.category ? ` · ${esc(i.category)}` : ""}</span></li>`;
-    }).join("")}</ol>` : "<p>Nema zadataka.</p>";
-    const noteList = notes.length ? `<ol>${notes.map(i => `<li><strong>${esc(i.title)}</strong>${i.category ? `<span>${esc(i.category)}</span>` : ""}${i.body ? `<p>${esc(i.body)}</p>` : ""}</li>`).join("")}</ol>` : "<p>Nema bilješki.</p>";
-    w.document.open();
-    w.document.write(`<!doctype html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Zadaci i bilješke</title>
-      <style>@page{margin:18mm}body{color:#222;font:12pt/1.5 Arial,sans-serif}h1{margin:0 0 4pt;font-size:24pt}.date{margin:0 0 24pt;color:#555;font-size:10pt}h2{margin:22pt 0 8pt;padding-bottom:4pt;border-bottom:1px solid #999;font-size:16pt}ol{padding-left:22pt}li{margin:0 0 12pt;padding-left:4pt;break-inside:avoid}li span{display:block;color:#555;font-size:10pt}li p{margin:5pt 0 0;white-space:pre-wrap;overflow-wrap:anywhere}</style></head>
-      <body><h1>Zadaci i bilješke</h1><p class="date">Izvezeno: ${esc(new Date().toLocaleString("hr-HR"))}</p>
-      <section><h2>Zadaci (${tasks.length})</h2>${taskList}</section><section><h2>Bilješke (${notes.length})</h2>${noteList}</section></body></html>`);
-    w.document.close(); w.focus(); w.print();
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+      setStatus("Izvoz nije uspio: dopusti skočne prozore za ovu stranicu i pokušaj ponovno.");
+      return;
+    }
+
+    const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[character]);
+    const tasks = todos.filter(item => item.type !== "note");
+    const notes = todos.filter(item => item.type === "note");
+    const taskList = tasks.length
+      ? `<ol>${tasks.map(item => `<li>
+          <strong>${escapeHtml(item.title)}</strong>
+          <span>${item.done ? "Završeno" : "Nije završeno"} · ${escapeHtml(PRIO[item.priority] || "Srednji prioritet")}${item.category ? ` · ${escapeHtml(item.category)}` : ""}</span>
+        </li>`).join("")}</ol>`
+      : "<p>Nema zadataka.</p>";
+    const noteList = notes.length
+      ? `<ol>${notes.map(item => `<li>
+          <strong>${escapeHtml(item.title)}</strong>
+          ${item.category ? `<span>${escapeHtml(item.category)}</span>` : ""}
+          ${item.body ? `<p>${escapeHtml(item.body)}</p>` : ""}
+        </li>`).join("")}</ol>`
+      : "<p>Nema bilješki.</p>";
+    const generatedAt = new Date().toLocaleString("hr-HR");
+
+    printWindow.document.open();
+    printWindow.document.write(`<!doctype html>
+      <html lang="hr">
+        <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>Zadaci i bilješke</title>
+          <style>
+            @page { margin: 18mm; }
+            body { color: #222; font: 12pt/1.5 Arial, sans-serif; }
+            h1 { margin: 0 0 4pt; font-size: 24pt; }
+            .date { margin: 0 0 24pt; color: #555; font-size: 10pt; }
+            h2 { margin: 22pt 0 8pt; padding-bottom: 4pt; border-bottom: 1px solid #999; font-size: 16pt; }
+            ol { padding-left: 22pt; }
+            li { margin: 0 0 12pt; padding-left: 4pt; break-inside: avoid; }
+            li span { display: block; color: #555; font-size: 10pt; }
+            li p { margin: 5pt 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+            @media print { a { color: inherit; } }
+          </style>
+        </head>
+        <body>
+          <h1>Zadaci i bilješke</h1>
+          <p class="date">Izvezeno: ${escapeHtml(generatedAt)}</p>
+          <section><h2>Zadaci (${tasks.length})</h2>${taskList}</section>
+          <section><h2>Bilješke (${notes.length})</h2>${noteList}</section>
+        </body>
+      </html>`);
+    printWindow.document.close();
+    printWindow.focus();
+    printWindow.print();
     setStatus("U prozoru za ispis odaberi „Spremi kao PDF”.");
   });
 
-  /* dodavanje */
   $("form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const title = $("title").value.trim();
-    if (!title || !currentUser || !itemsRef) return;
-    const saved = { title, category: $("category").value.trim(), body: $("note-body").value, priority: $("priority").value, due: $("due").value };
-    const item = { type: view === "notes" ? "note" : "task", title, category: saved.category, createdAt: fs.serverTimestamp(), updatedAt: fs.serverTimestamp() };
-    if (view === "notes") item.body = saved.body.trim();
-    else { item.priority = saved.priority; item.done = false; if (saved.due) item.due = saved.due; }
+  e.preventDefault();
+  const title = $("title").value.trim();
+  if (!title || !currentUser || !itemsRef) return;
 
-    $("form").reset();
-    $("title").focus();
-    setStatus("Spremam…");
-    const slow = setTimeout(() => {
-      setStatus(navigator.onLine ? "Spremanje traje predugo. Provjeri vezu, blokatore oglasa i postoji li Firestore baza."
-                                 : "Offline si. Stavka je spremljena lokalno i sinkronizirat će se kad se vratiš online.");
-    }, 6000);
-    try {
-      await fs.addDoc(itemsRef, item);
-      setStatus("");
-    } catch (error) {
-      $("title").value = saved.title; $("category").value = saved.category;
-      $("note-body").value = saved.body; $("priority").value = saved.priority; $("due").value = saved.due;
-      showError("Spremanje nije uspjelo", error);
-    } finally { clearTimeout(slow); }
-  });
+  const saved = {
+    title,
+    category: $("category").value.trim(),
+    body: $("note-body").value,
+    priority: $("priority").value
+  };
+  const item = {
+    type: view === "notes" ? "note" : "task",
+    title,
+    category: saved.category,
+    createdAt: firestoreSdk.serverTimestamp(),
+    updatedAt: firestoreSdk.serverTimestamp()
+  };
+  if (view === "notes") item.body = saved.body.trim();
+  else { item.priority = saved.priority; item.done = false; }
 
-  /* akcije na listi */
+  // polja se prazne odmah, ne čeka se server
+  $("form").reset();
+  $("title").focus();
+  setStatus("Spremam…");
+
+  const slow = setTimeout(() => {
+    setStatus("Spremanje traje predugo. Provjeri vezu, blokatore oglasa i postoji li Firestore baza.");
+  }, 6000);
+
+  try {
+    await firestoreSdk.addDoc(itemsRef, item);
+    setStatus("");
+  } catch (error) {
+    // greška: vrati tekst da se ništa ne izgubi
+    $("title").value = saved.title;
+    $("category").value = saved.category;
+    $("note-body").value = saved.body;
+    $("priority").value = saved.priority;
+    showError("Spremanje nije uspjelo", error);
+  } finally {
+    clearTimeout(slow);
+  }
+});
+
   list.addEventListener("click", async (e) => {
     const li = e.target.closest("li[data-id]");
     if (!li) return;
@@ -538,8 +685,9 @@ try {
       const editor = document.createElement("form");
       editor.className = "edit-form";
       const titleInput = document.createElement("input");
-      titleInput.className = "title-input"; titleInput.name = "title"; titleInput.maxLength = 140; titleInput.required = true;
-      titleInput.value = t.title; titleInput.setAttribute("aria-label", "Naslov");
+      titleInput.className = "title-input"; titleInput.name = "title"; titleInput.maxLength = 140;
+      titleInput.required = true; titleInput.value = t.title;
+      titleInput.setAttribute("aria-label", "Naslov");
       editor.append(titleInput);
       if (t.type === "note") {
         const content = document.createElement("textarea");
@@ -551,39 +699,64 @@ try {
       fields.className = "fields" + (t.type === "note" ? " notes-mode" : "");
       const category = document.createElement("input");
       category.className = "field"; category.name = "category"; category.maxLength = 24;
-      category.value = t.category || ""; category.placeholder = "Kategorija (neobavezno)"; category.setAttribute("aria-label", "Kategorija");
+      category.value = t.category || ""; category.placeholder = "Kategorija (neobavezno)";
+      category.setAttribute("aria-label", "Kategorija");
       fields.append(category);
       if (t.type !== "note") {
         const priority = document.createElement("select");
-        priority.className = "field"; priority.name = "priority"; priority.setAttribute("aria-label", "Prioritet");
+        priority.className = "field"; priority.name = "priority";
+        priority.setAttribute("aria-label", "Prioritet");
         for (const [value, label] of Object.entries(PRIO)) {
-          const o = document.createElement("option"); o.value = value; o.textContent = label; o.selected = value === t.priority; priority.append(o);
+          const option = document.createElement("option");
+          option.value = value; option.textContent = label; option.selected = value === t.priority;
+          priority.append(option);
         }
-        const due = document.createElement("input");
-        due.className = "field"; due.name = "due"; due.type = "date"; due.value = t.due || ""; due.setAttribute("aria-label", "Rok");
-        fields.append(priority, due);
+        fields.append(priority);
       }
       editor.append(fields);
-      const ea = document.createElement("div"); ea.className = "edit-actions";
-      const save = document.createElement("button"); save.className = "tool-button"; save.type = "submit"; save.textContent = "Spremi";
-      const cancel = document.createElement("button"); cancel.className = "tool-button"; cancel.type = "button"; cancel.dataset.cancel = ""; cancel.textContent = "Odustani";
-      ea.append(save, cancel); editor.append(ea);
+      const editActions = document.createElement("div");
+      editActions.className = "edit-actions";
+      const saveEdit = document.createElement("button");
+      saveEdit.className = "tool-button"; saveEdit.type = "submit"; saveEdit.textContent = "Spremi";
+      const cancelEdit = document.createElement("button");
+      cancelEdit.className = "tool-button"; cancelEdit.type = "button"; cancelEdit.textContent = "Odustani";
+      editActions.append(saveEdit, cancelEdit);
+      editor.append(editActions);
       li.replaceChildren(editor);
       titleInput.focus();
-    } else if (e.target.matches("[data-cancel]")) {
+    } else if (e.target.matches(".edit-form button[type=button]")) {
       render();
     } else if (e.target.matches(".check")) {
-      try { await fs.updateDoc(itemDocument(t.id), { done: e.target.checked, updatedAt: fs.serverTimestamp() }); }
-      catch (error) { e.target.checked = !e.target.checked; showError("Ažuriranje zadatka nije uspjelo", error); }
+      try {
+        await firestoreSdk.updateDoc(itemDocument(t.id), {
+          done: e.target.checked,
+          updatedAt: firestoreSdk.serverTimestamp()
+        });
+      } catch (error) {
+        e.target.checked = !e.target.checked;
+        showError("Ažuriranje zadatka nije uspjelo", error);
+      }
     } else if (e.target.matches(".move")) {
       try {
-        await fs.updateDoc(itemDocument(t.id), { type: "note", body: "", done: fs.deleteField(), priority: fs.deleteField(), due: fs.deleteField(), updatedAt: fs.serverTimestamp() });
-      } catch (error) { showError("Premještanje u Bilješke nije uspjelo", error); }
+        await firestoreSdk.updateDoc(itemDocument(t.id), {
+          type: "note",
+          body: "",
+          done: firestoreSdk.deleteField(),
+          priority: firestoreSdk.deleteField(),
+          updatedAt: firestoreSdk.serverTimestamp()
+        });
+      } catch (error) {
+        showError("Premještanje u Bilješke nije uspjelo", error);
+      }
     } else if (e.target.matches(".del")) {
       li.classList.add("removing");
-      await new Promise(r => setTimeout(r, 200));
-      try { await fs.deleteDoc(itemDocument(t.id)); }
-      catch (error) { li.classList.remove("removing"); showError("Brisanje nije uspjelo", error); }
+      await new Promise(resolve => setTimeout(resolve, 200));
+      try {
+        await firestoreSdk.deleteDoc(itemDocument(t.id));
+      } catch (error) {
+        li.classList.remove("removing");
+        showError("Brisanje nije uspjelo", error);
+      }
     }
   });
 
@@ -596,46 +769,53 @@ try {
     const data = new FormData(e.target);
     const title = data.get("title").trim();
     if (!title) return;
-    const updated = { title, category: data.get("category").trim(), updatedAt: fs.serverTimestamp() };
+    const updated = {
+      title,
+      category: data.get("category").trim(),
+      updatedAt: firestoreSdk.serverTimestamp()
+    };
     if (item.type === "note") updated.body = data.get("body").trim();
-    else { updated.priority = data.get("priority"); updated.due = data.get("due") || fs.deleteField(); }
-    try { await fs.updateDoc(itemDocument(item.id), updated); }
-    catch (error) { showError("Uređivanje nije uspjelo", error); }
+    else updated.priority = data.get("priority");
+    try {
+      await firestoreSdk.updateDoc(itemDocument(item.id), updated);
+    } catch (error) {
+      showError("Uređivanje nije uspjelo", error);
+    }
     render();
   });
 
   $("clear").addEventListener("click", async () => {
-    const completed = todos.filter(i => i.type !== "note" && i.done);
-    if (!completed.length) return;
+    const completed = todos.filter(item => item.type !== "note" && item.done);
     try {
       for (let offset = 0; offset < completed.length; offset += 400) {
-        const batch = fs.writeBatch(db);
-        completed.slice(offset, offset + 400).forEach(i => batch.delete(itemDocument(i.id)));
+        const batch = firestoreSdk.writeBatch(db);
+        completed.slice(offset, offset + 400).forEach(item => batch.delete(itemDocument(item.id)));
         await batch.commit();
       }
-    } catch (error) { showError("Brisanje završenih zadataka nije uspjelo", error); }
+    } catch (error) {
+      showError("Brisanje završenih zadataka nije uspjelo", error);
+    }
   });
 
-  /* prikazi, filteri, pretraga */
   document.querySelector(".views").addEventListener("click", (e) => {
     const b = e.target.closest("[data-view]");
     if (!b) return;
     $("form").reset();
     view = b.dataset.view;
-    const notes = view === "notes";
     document.querySelectorAll("[data-view]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-    $("title").placeholder = notes ? "Naslov bilješke" : "Što treba napraviti?";
-    $("title").setAttribute("aria-label", notes ? "Naslov bilješke" : "Naslov zadatka");
-    $("submit-label").innerHTML = notes ? "Dodaj<br>bilješku" : "Dodaj<br>zadatak";
-    $("zadaci").setAttribute("aria-label", notes ? "Popis bilješki" : "Popis zadataka");
-    $("note-body").hidden = !notes;
-    $("priority").hidden = notes; $("due").hidden = notes;
-    $("fields").classList.toggle("notes-mode", notes);
-    document.querySelector(".filters").hidden = notes;
+    $("title").placeholder = view === "notes" ? "Naslov bilješke" : "Što treba napraviti?";
+    $("title").setAttribute("aria-label", view === "notes" ? "Naslov bilješke" : "Naslov zadatka");
+    $("submit-label").innerHTML = view === "notes" ? "Dodaj<br>bilješku" : "Dodaj<br>zadatak";
+    $("zadaci").setAttribute("aria-label", view === "notes" ? "Popis bilješki" : "Popis zadataka");
+    $("note-body").hidden = view !== "notes";
+    $("priority").hidden = view === "notes";
+    document.querySelector(".fields").classList.toggle("notes-mode", view === "notes");
+    document.querySelector(".filters").hidden = view === "notes";
     filter = "all";
     document.querySelectorAll("[data-filter]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.filter === filter)));
     render();
   });
+
   document.querySelector(".filters").addEventListener("click", (e) => {
     const b = e.target.closest("[data-filter]");
     if (!b) return;
@@ -643,29 +823,14 @@ try {
     document.querySelectorAll("[data-filter]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
     render();
   });
-  let searchTimer;
-  $("search").addEventListener("input", (e) => {
-    clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => { query = e.target.value; render(); }, 120);
-  });
-
-  /* tipkovnički prečaci */
-  document.addEventListener("keydown", (e) => {
-    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "");
-    if (e.key === "Escape" && list.querySelector(".edit-form")) { render(); return; }
-    if (typing || e.ctrlKey || e.metaKey || e.altKey || $("app-shell").hidden) return;
-    if (e.key === "n" || e.key === "N") { e.preventDefault(); $("title").focus(); }
-    else if (e.key === "/") { e.preventDefault(); $("search").focus(); }
-  });
-
-  /* veza */
-  addEventListener("offline", () => setStatus("Offline si. Promjene se spremaju lokalno i sinkroniziraju kasnije."));
-  addEventListener("online", () => setStatus(""));
 
   $("sign-in").disabled = false;
   $("sign-in").textContent = "Nastavi s Googleom";
   authStatus.textContent = "Tvoji podaci sinkroniziraju se uz tvoj Google račun.";
-  authSdk.getRedirectResult(auth).catch(error => showError("Google prijava nije uspjela", error));
+
+  authSdk.getRedirectResult(auth).catch(error => {
+    showError("Google prijava nije uspjela", error);
+  });
 
   authSdk.onAuthStateChanged(auth, user => {
     currentUser = user;
@@ -678,25 +843,42 @@ try {
     $("account").hidden = !user;
     $("github-nav").hidden = Boolean(user);
     if (!user) {
-      itemsRef = null; itemsLoading = false; itemsLoadError = "";
-      $("migration").hidden = true; $("sign-in").disabled = false;
+      itemsRef = null;
+      itemsLoading = false;
+      itemsLoadError = "";
+      $("migration").hidden = true;
+      $("sign-in").disabled = false;
       return;
     }
     $("user-email").textContent = user.email || user.displayName || "Google račun";
-    itemsRef = fs.collection(db, "users", user.uid, "items");
-    itemsLoading = true; itemsLoadError = "";
+    itemsRef = firestoreSdk.collection(db, "users", user.uid, "items");
+    itemsLoading = true;
+    itemsLoadError = "";
+    setStatus("Učitavam tvoje zadatke i bilješke…");
     render();
     inspectLegacyItems();
-    unsubscribeItems = fs.onSnapshot(itemsRef, snapshot => {
+
+    // dijagnostika: pita server izravno i ispiše točan razlog ako ne uspije
+    firestoreSdk.getDocFromServer(firestoreSdk.doc(db, "users", user.uid, "items", "_test"))
+      .then(() => setStatus("Veza s bazom radi."))
+      .catch(err => setStatus(`Firestore greška [${err.code}]: ${err.message}`));
+    let isInitialSnapshot = true;
+    unsubscribeItems = firestoreSdk.onSnapshot(itemsRef, snapshot => {
       todos = snapshot.docs
-        .map(d => ({ id: d.id, ...d.data() }))
+        .map(document => ({ id: document.id, ...document.data() }))
         .sort((a, b) => (b.createdAt?.toMillis?.() ?? Date.now()) - (a.createdAt?.toMillis?.() ?? Date.now()));
-      itemsLoading = false; itemsLoadError = "";
+      itemsLoading = false;
+      itemsLoadError = "";
+      if (isInitialSnapshot) {
+        isInitialSnapshot = false;
+        setStatus("");
+      }
       // ne prekidaj korisnika dok uređuje stavku
-      if (list.querySelector(".edit-form")) { pendingRender = true; counts(); } else render();
+      if (list.querySelector(".edit-form")) counts(); else render();
     }, error => {
       itemsLoading = false;
       itemsLoadError = "Podaci nisu učitani. Provjeri vezu i Firebase pravila, zatim ponovno učitaj stranicu.";
+      isInitialSnapshot = false;
       showError("Učitavanje zadataka i bilješki nije uspjelo", error);
       render();
     });
