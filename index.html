@@ -101,6 +101,15 @@
   .tab[aria-pressed="true"]::after { width: calc(100% - .32em); }
   .count { color: var(--muted); }
   .count:empty { display: none; }
+  .search { flex: 1 1 160px; min-width: 120px; max-width: 280px; font-size: .95rem; padding: 6px 0; -webkit-appearance: none; appearance: none; }
+  .search::-webkit-search-cancel-button { cursor: pointer; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .chips.picks { margin-top: 0; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 1px solid var(--ink); border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: .82rem; cursor: pointer; }
+  .chip .n { opacity: .6; font-size: .72rem; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  .kbd-hint { margin: 0 0 14px; color: var(--muted); font-size: .78rem; line-height: 1.9; }
+  kbd { font-family: var(--label); border: 1px solid var(--ink); border-radius: 5px; padding: 1px 6px; }
   .view-controls { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 28px; }
   .views { display: flex; gap: 32px; margin-top: 28px; border-bottom: 1px solid var(--ink); }
   .view-controls .views { margin-top: 0; }
@@ -180,14 +189,13 @@
   .credit a:hover { color: var(--ink); border-color: var(--ink); }
 
   @media (min-width: 721px) {
-    .frame { height: calc(100svh - 82px); min-height: 0; }
-    .content { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+    .frame { min-height: calc(100svh - 82px); }
+    .content { display: flex; flex-direction: column; flex: 1; }
     h1 { margin-top: clamp(12px, 2.4vh, 24px); font-size: clamp(2.8rem, 4vw, 4rem); }
     form { margin-top: clamp(18px, 3.2vh, 30px); gap: 14px; }
     .circle { width: 52px; height: 52px; }
     .bar { margin-top: clamp(18px, 3.2vh, 30px); }
-    #zadaci { display: flex; flex: 1; flex-direction: column; min-height: 0; }
-    #list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+    #zadaci { display: flex; flex: 1; flex-direction: column; }
     footer { padding-top: 18px; }
     .tool-button { min-height: 38px; padding: 7px 10px; }
     .tool-status { margin-bottom: 4px; }
@@ -223,6 +231,16 @@
     footer { padding-top: 4px; }
     .tool-button { min-height: 30px; padding: 5px 8px; }
   }
+  @media (min-width: 1100px) {
+    .content { max-width: none; display: grid; grid-template-columns: minmax(320px, 420px) minmax(0, 1fr); column-gap: clamp(40px, 6vw, 96px); align-items: start; }
+    .migration { grid-column: 1 / -1; grid-row: 1; }
+    .content > h1 { grid-column: 1 / -1; grid-row: 2; }
+    .view-controls { grid-column: 1 / -1; grid-row: 3; }
+    #form { grid-column: 1; grid-row: 4; }
+    #form-status { grid-column: 1; grid-row: 5; }
+    #zadaci { grid-column: 2; grid-row: 4 / span 2; }
+    .fields { grid-template-columns: 1fr; }
+  }
   @media (max-width: 720px) {
     :root { --gutter: 16px; --cols: 4; }
     .caps { letter-spacing: .16em; font-size: .76rem; }
@@ -235,6 +253,9 @@
     .cta { margin: 0 auto; }
     .bar { justify-content: center; }
     .count { flex-basis: 100%; }
+    .search { flex-basis: 100%; max-width: none; }
+    .kbd-hint { display: none; }
+    .chips { justify-content: center; }
     .text { margin: 0 auto; }
     .meta { justify-content: center; }
     .credit { text-align: center; }
@@ -308,13 +329,15 @@
       <input class="title-input" id="title" type="text" placeholder="Što treba napraviti?" maxlength="140" required aria-label="Naslov zadatka">
       <textarea class="field note-body" id="note-body" placeholder="Sadržaj bilješke (neobavezno)" maxlength="2000" aria-label="Sadržaj bilješke" hidden></textarea>
       <div class="fields">
-        <input class="field" id="category" type="text" placeholder="Kategorija (neobavezno)" maxlength="24" aria-label="Kategorija">
+        <input class="field" id="category" type="text" placeholder="Oznaka, npr. posao (neobavezno)" maxlength="24" aria-label="Oznaka" list="category-list">
         <select class="field" id="priority" aria-label="Prioritet" data-priority>
           <option value="nizak">Nizak prioritet</option>
           <option value="srednji" selected>Srednji prioritet</option>
           <option value="visok">Visok prioritet</option>
         </select>
       </div>
+      <div class="chips picks" id="category-picks" role="group" aria-label="Brzi odabir oznake"></div>
+      <datalist id="category-list"></datalist>
       <button class="cta" type="submit">
         <span class="circle" aria-hidden="true">→</span>
         <span class="caps" id="submit-label">Dodaj<br>zadatak</span>
@@ -328,8 +351,10 @@
           <button class="tab" data-filter="active" aria-pressed="false">Aktivni</button>
           <button class="tab" data-filter="done" aria-pressed="false">Završeni</button>
         </div>
+        <input class="field search" id="search" type="search" placeholder="Traži…" aria-label="Pretraži" maxlength="60" autocomplete="off">
         <span class="count caps" id="count" aria-live="polite"></span>
       </div>
+      <div class="chips" id="categories" role="group" aria-label="Filter po oznaci" hidden></div>
       <ul id="list"></ul>
       <button class="clear caps" id="clear" type="button" hidden>Obriši završene</button>
     </section>
@@ -337,6 +362,7 @@
 
   <footer id="autor">
     <p class="tool-status" id="tool-status" role="status" aria-live="polite"></p>
+    <p class="kbd-hint"><kbd>N</kbd> novi unos · <kbd>/</kbd> traži · <kbd>1</kbd> <kbd>2</kbd> zadaci / bilješke · <kbd>S</kbd> <kbd>A</kbd> <kbd>Z</kbd> svi / aktivni / završeni · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> spremi · <kbd>Esc</kbd> odustani</p>
     <div class="credit caps">
       <a href="https://github.com/NoaHusic-dev" target="_blank" rel="noopener">github.com/NoaHusic-dev</a>
       <a href="privatnost.html">Pravila privatnosti</a>
@@ -376,12 +402,58 @@ try {
   let todos = [];
   let filter = "all";
   let view = "tasks";
+  let query = "";
+  let categoryFilter = "";
   let currentUser = null;
   let itemsRef = null;
   let unsubscribeItems = null;
   let legacyItems = [];
   let itemsLoading = false;
   let itemsLoadError = "";
+
+  // pretraga ne razlikuje velika/mala slova ni dijakritike (npr. "biljeske" nalazi "bilješke")
+  const fold = (v) => String(v ?? "").toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/\p{M}/gu, "");
+
+  // oznake: korisnik upisuje što želi, grupiraju se bez obzira na velika/mala slova
+  const DEFAULT_CATEGORIES = ["Posao", "Škola", "Osobno", "Drugo"];
+  const catKey = (c) => fold(String(c ?? "").trim());
+  function uniqueCategories(items) {
+    const map = new Map();
+    for (const t of items) {
+      const name = String(t.category ?? "").trim();
+      if (!name) continue;
+      const key = catKey(name);
+      const entry = map.get(key) || { key, name, count: 0 };
+      entry.count++;
+      map.set(key, entry);
+    }
+    return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, "hr"));
+  }
+  function makeChip(label, attr, value, pressed, count) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.dataset[attr] = value;
+    b.setAttribute("aria-pressed", String(pressed));
+    b.textContent = label;
+    if (count != null) { const n = document.createElement("span"); n.className = "n"; n.textContent = count; b.append(n); }
+    return b;
+  }
+  function renderCategories(items) {
+    const cats = uniqueCategories(items);
+    const box = $("categories");
+    box.hidden = cats.length === 0;
+    box.replaceChildren(
+      makeChip("Sve oznake", "cat", "", categoryFilter === ""),
+      ...cats.map(c => makeChip(c.name, "cat", c.key, categoryFilter === c.key, c.count))
+    );
+  }
+  function renderPicks() {
+    const existing = uniqueCategories(todos).map(c => c.name);
+    const have = new Set(existing.map(catKey));
+    const names = [...existing, ...DEFAULT_CATEGORIES.filter(d => !have.has(catKey(d)))];
+    const current = catKey($("category").value);
+    $("category-picks").replaceChildren(...names.slice(0, 8).map(n => makeChip(n, "name", n, catKey(n) === current)));
+    $("category-list").replaceChildren(...names.map(n => new Option(n)));
+  }
 
   function counts() {
     const items = todos.filter(t => view === "notes" ? t.type === "note" : t.type !== "note");
@@ -390,11 +462,17 @@ try {
       ? view === "notes" ? `Bilješki ${items.length}` : `Preostalo ${left}/${items.length}`
       : "";
     $("clear").hidden = view === "notes" || !items.some(t => t.done);
+    renderCategories(items);
+    renderPicks();
   }
 
   function render() {
     const items = todos.filter(t => view === "notes" ? t.type === "note" : t.type !== "note");
-    const visible = view === "notes" ? items : items.filter(t => filter === "all" ? true : filter === "done" ? t.done : !t.done);
+    let visible = view === "notes" ? items : items.filter(t => filter === "all" ? true : filter === "done" ? t.done : !t.done);
+    if (categoryFilter && !uniqueCategories(items).some(c => c.key === categoryFilter)) categoryFilter = "";
+    const q = fold(query.trim());
+    if (q) visible = visible.filter(t => [t.title, t.category, t.body].some(v => fold(v).includes(q)));
+    if (categoryFilter) visible = visible.filter(t => catKey(t.category) === categoryFilter);
     list.replaceChildren();
     if (!visible.length) {
       const li = document.createElement("li");
@@ -403,6 +481,8 @@ try {
         ? "Učitavam tvoje podatke…"
         : itemsLoadError
           ? itemsLoadError
+          : (q || categoryFilter) && items.length
+            ? "Nema rezultata za odabrani filter."
           : view === "notes"
             ? "Još nema bilješki. Dodaj novu ili prebaci zadatak u bilješke."
             : items.length ? "Nema zadataka u ovom prikazu." : "Još nema zadataka. Upiši prvi iznad.";
@@ -699,8 +779,9 @@ try {
       fields.className = "fields" + (t.type === "note" ? " notes-mode" : "");
       const category = document.createElement("input");
       category.className = "field"; category.name = "category"; category.maxLength = 24;
-      category.value = t.category || ""; category.placeholder = "Kategorija (neobavezno)";
-      category.setAttribute("aria-label", "Kategorija");
+      category.value = t.category || ""; category.placeholder = "Oznaka (neobavezno)";
+      category.setAttribute("aria-label", "Oznaka");
+      category.setAttribute("list", "category-list");
       fields.append(category);
       if (t.type !== "note") {
         const priority = document.createElement("select");
@@ -802,6 +883,7 @@ try {
     if (!b) return;
     $("form").reset();
     view = b.dataset.view;
+    categoryFilter = "";
     document.querySelectorAll("[data-view]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
     $("title").placeholder = view === "notes" ? "Naslov bilješke" : "Što treba napraviti?";
     $("title").setAttribute("aria-label", view === "notes" ? "Naslov bilješke" : "Naslov zadatka");
@@ -822,6 +904,52 @@ try {
     filter = b.dataset.filter;
     document.querySelectorAll("[data-filter]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
     render();
+  });
+
+  $("categories").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cat]");
+    if (!b) return;
+    categoryFilter = categoryFilter === b.dataset.cat ? "" : b.dataset.cat;
+    render();
+  });
+  $("category-picks").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-name]");
+    if (!b) return;
+    const input = $("category");
+    input.value = catKey(input.value) === catKey(b.dataset.name) ? "" : b.dataset.name;
+    input.focus();
+    renderPicks();
+  });
+  $("category").addEventListener("input", renderPicks);
+  $("form").addEventListener("reset", () => setTimeout(renderPicks));
+
+  let searchTimer;
+  $("search").addEventListener("input", (e) => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { query = e.target.value; render(); }, 120);
+  });
+
+  const FILTER_KEYS = { s: "all", a: "active", z: "done" };
+  document.addEventListener("keydown", (e) => {
+    if ($("app-shell").hidden) return;
+    const active = document.activeElement;
+    const typing = active && (/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) || active.isContentEditable);
+    if (e.key === "Escape") {
+      if (list.querySelector(".edit-form")) { render(); return; }
+      if (active === $("search") || query) { $("search").value = ""; query = ""; $("search").blur(); render(); }
+      return;
+    }
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && active && $("form").contains(active)) {
+      e.preventDefault();
+      $("form").requestSubmit();
+      return;
+    }
+    if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+    const key = e.key.toLowerCase();
+    if (key === "n") { e.preventDefault(); $("title").focus(); }
+    else if (key === "/") { e.preventDefault(); $("search").focus(); }
+    else if (key === "1" || key === "2") document.querySelector(`[data-view="${key === "1" ? "tasks" : "notes"}"]`).click();
+    else if (FILTER_KEYS[key] && view === "tasks") document.querySelector(`[data-filter="${FILTER_KEYS[key]}"]`).click();
   });
 
   $("sign-in").disabled = false;
